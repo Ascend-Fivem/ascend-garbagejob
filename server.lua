@@ -1,5 +1,5 @@
-local Ascend = exports['Ascend']:GetCoreObject({ 'Functions', 'Commands' })
-local sharedItems = exports['Ascend']:GetShared('Items')
+local Ascend = exports['ascend-base']:GetCoreObject({ 'Functions', 'Commands' })
+local sharedItems = exports['ascend-base']:GetShared('Items')
 local Routes = {}
 
 local function CanPay(Player)
@@ -7,7 +7,7 @@ local function CanPay(Player)
 end
 
 Ascend.Functions.CreateCallback('ascend-garbagejob:server:NewShift', function(source, cb, continue)
-    local Player = exports['Ascend']:GetPlayer(source)
+    local Player = exports['ascend-base']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local shouldContinue = false
     local nextStop = 0
@@ -47,14 +47,14 @@ Ascend.Functions.CreateCallback('ascend-garbagejob:server:NewShift', function(so
 end)
 
 RegisterNetEvent('ascend-garbagejob:server:payDeposit', function()
-    local Player = exports['Ascend']:GetPlayer(source)
+    local Player = exports['ascend-base']:GetPlayer(source)
     if not Player.RemoveMoney('bank', Config.TruckPrice, 'garbage-deposit') then
         TriggerClientEvent('Ascend:Notify', source, Lang:t('error.not_enough', { value = Config.TruckPrice }), 'error')
     end
 end)
 
 Ascend.Functions.CreateCallback('ascend-garbagejob:server:NextStop', function(source, cb, currentStop, currentStopNum, currLocation)
-    local Player = exports['Ascend']:GetPlayer(source)
+    local Player = exports['ascend-base']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local currStopCoords = Config.Locations['trashcan'][currentStop].coords
     currStopCoords = vector3(currStopCoords.x, currStopCoords.y, currStopCoords.z)
@@ -94,7 +94,7 @@ Ascend.Functions.CreateCallback('ascend-garbagejob:server:NextStop', function(so
 end)
 
 Ascend.Functions.CreateCallback('ascend-garbagejob:server:EndShift', function(source, cb)
-    local Player = exports['Ascend']:GetPlayer(source)
+    local Player = exports['ascend-base']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local status = false
     if Routes[CitizenId] ~= nil then status = true end
@@ -103,7 +103,7 @@ end)
 
 RegisterNetEvent('ascend-garbagejob:server:PayShift', function(continue)
     local src = source
-    local Player = exports['Ascend']:GetPlayer(src)
+    local Player = exports['ascend-base']:GetPlayer(src)
     local CitizenId = Player.PlayerData.citizenid
     if Routes[CitizenId] ~= nil then
         local depositPay = Routes[CitizenId].depositPay
@@ -129,7 +129,7 @@ RegisterNetEvent('ascend-garbagejob:server:PayShift', function(continue)
 end)
 
 Ascend.Commands.Add('cleargarbroutes', 'Removes garbo routes for user (admin only)', { { name = 'id', help = 'Player ID (may be empty)' } }, false, function(source, args)
-    local Player = exports['Ascend']:GetPlayer(tonumber(args[1]))
+    local Player = exports['ascend-base']:GetPlayer(tonumber(args[1]))
     local CitizenId = Player.PlayerData.citizenid
     local count = 0
     for k, _ in pairs(Routes) do
