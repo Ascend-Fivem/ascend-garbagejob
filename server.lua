@@ -1,13 +1,13 @@
-local ascend-base = exports['ascend-base']:GetCoreObject({ 'Functions', 'Commands' })
-local sharedItems = exports['ascend-base']:GetShared('Items')
+local Ascend = exports['Ascend']:GetCoreObject({ 'Functions', 'Commands' })
+local sharedItems = exports['Ascend']:GetShared('Items')
 local Routes = {}
 
 local function CanPay(Player)
     return Player.PlayerData.money['bank'] >= Config.TruckPrice
 end
 
-ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:NewShift', function(source, cb, continue)
-    local Player = exports['ascend-base']:GetPlayer(source)
+Ascend.Functions.CreateCallback('ascend-garbagejob:server:NewShift', function(source, cb, continue)
+    local Player = exports['Ascend']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local shouldContinue = false
     local nextStop = 0
@@ -41,20 +41,20 @@ ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:NewShift', f
         totalNumberOfStops = #allStops
         bagNum = allStops[1].bags
     else
-        TriggerClientEvent('ascend-base:Notify', source, Lang:t('error.not_enough', { value = Config.TruckPrice }), 'error')
+        TriggerClientEvent('Ascend:Notify', source, Lang:t('error.not_enough', { value = Config.TruckPrice }), 'error')
     end
     cb(shouldContinue, nextStop, bagNum, totalNumberOfStops)
 end)
 
-RegisterNetEvent('ascend-base-garbagejob:server:payDeposit', function()
-    local Player = exports['ascend-base']:GetPlayer(source)
+RegisterNetEvent('ascend-garbagejob:server:payDeposit', function()
+    local Player = exports['Ascend']:GetPlayer(source)
     if not Player.RemoveMoney('bank', Config.TruckPrice, 'garbage-deposit') then
-        TriggerClientEvent('ascend-base:Notify', source, Lang:t('error.not_enough', { value = Config.TruckPrice }), 'error')
+        TriggerClientEvent('Ascend:Notify', source, Lang:t('error.not_enough', { value = Config.TruckPrice }), 'error')
     end
 end)
 
-ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:NextStop', function(source, cb, currentStop, currentStopNum, currLocation)
-    local Player = exports['ascend-base']:GetPlayer(source)
+Ascend.Functions.CreateCallback('ascend-garbagejob:server:NextStop', function(source, cb, currentStop, currentStopNum, currLocation)
+    local Player = exports['Ascend']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local currStopCoords = Config.Locations['trashcan'][currentStop].coords
     currStopCoords = vector3(currStopCoords.x, currStopCoords.y, currStopCoords.z)
@@ -64,9 +64,9 @@ ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:NextStop', f
     local newBagAmount = 0
 
     if (math.random(100) >= Config.CryptoStickChance) and Config.GiveCryptoStick then
-        exports['ascend-base-inventory']:AddItem(source, 'cryptostick', 1, false, false, 'ascend-base-garbagejob:server:NextStop')
-        TriggerClientEvent('ascend-base-inventory:client:ItemBox', source, sharedItems['cryptostick'], 'add')
-        TriggerClientEvent('ascend-base:Notify', source, Lang:t('info.found_crypto'))
+        exports['ascend-inventory']:AddItem(source, 'cryptostick', 1, false, false, 'ascend-garbagejob:server:NextStop')
+        TriggerClientEvent('ascend-inventory:client:ItemBox', source, sharedItems['cryptostick'], 'add')
+        TriggerClientEvent('Ascend:Notify', source, Lang:t('info.found_crypto'))
     end
 
     if distance <= 20 then
@@ -88,28 +88,28 @@ ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:NextStop', f
             Routes[CitizenId].stopsCompleted = tonumber(Routes[CitizenId].stopsCompleted) + 1
         end
     else
-        TriggerClientEvent('ascend-base:Notify', source, Lang:t('error.too_far'), 'error')
+        TriggerClientEvent('Ascend:Notify', source, Lang:t('error.too_far'), 'error')
     end
     cb(shouldContinue, newStop, newBagAmount)
 end)
 
-ascend-base.Functions.CreateCallback('ascend-base-garbagejob:server:EndShift', function(source, cb)
-    local Player = exports['ascend-base']:GetPlayer(source)
+Ascend.Functions.CreateCallback('ascend-garbagejob:server:EndShift', function(source, cb)
+    local Player = exports['Ascend']:GetPlayer(source)
     local CitizenId = Player.PlayerData.citizenid
     local status = false
     if Routes[CitizenId] ~= nil then status = true end
     cb(status)
 end)
 
-RegisterNetEvent('ascend-base-garbagejob:server:PayShift', function(continue)
+RegisterNetEvent('ascend-garbagejob:server:PayShift', function(continue)
     local src = source
-    local Player = exports['ascend-base']:GetPlayer(src)
+    local Player = exports['Ascend']:GetPlayer(src)
     local CitizenId = Player.PlayerData.citizenid
     if Routes[CitizenId] ~= nil then
         local depositPay = Routes[CitizenId].depositPay
         if tonumber(Routes[CitizenId].stopsCompleted) < tonumber(Routes[CitizenId].totalNumberOfStops) then
             depositPay = 0
-            TriggerClientEvent('ascend-base:Notify', src, Lang:t('error.early_finish', { completed = Routes[CitizenId].stopsCompleted, total = Routes[CitizenId].totalNumberOfStops }), 'error')
+            TriggerClientEvent('Ascend:Notify', src, Lang:t('error.early_finish', { completed = Routes[CitizenId].stopsCompleted, total = Routes[CitizenId].totalNumberOfStops }), 'error')
         end
         if continue then
             depositPay = 0
@@ -121,15 +121,15 @@ RegisterNetEvent('ascend-base-garbagejob:server:PayShift', function(continue)
         end
 
         Player.AddMoney('bank', totalToPay, 'garbage-payslip')
-        TriggerClientEvent('ascend-base:Notify', src, Lang:t('success.pay_slip', { total = totalToPay, deposit = payoutDeposit }), 'success')
+        TriggerClientEvent('Ascend:Notify', src, Lang:t('success.pay_slip', { total = totalToPay, deposit = payoutDeposit }), 'success')
         Routes[CitizenId] = nil
     else
-        TriggerClientEvent('ascend-base:Notify', source, Lang:t('error.never_clocked_on'), 'error')
+        TriggerClientEvent('Ascend:Notify', source, Lang:t('error.never_clocked_on'), 'error')
     end
 end)
 
-ascend-base.Commands.Add('cleargarbroutes', 'Removes garbo routes for user (admin only)', { { name = 'id', help = 'Player ID (may be empty)' } }, false, function(source, args)
-    local Player = exports['ascend-base']:GetPlayer(tonumber(args[1]))
+Ascend.Commands.Add('cleargarbroutes', 'Removes garbo routes for user (admin only)', { { name = 'id', help = 'Player ID (may be empty)' } }, false, function(source, args)
+    local Player = exports['Ascend']:GetPlayer(tonumber(args[1]))
     local CitizenId = Player.PlayerData.citizenid
     local count = 0
     for k, _ in pairs(Routes) do
@@ -138,6 +138,6 @@ ascend-base.Commands.Add('cleargarbroutes', 'Removes garbo routes for user (admi
         end
     end
 
-    TriggerClientEvent('ascend-base:Notify', source, Lang:t('success.clear_routes', { value = count }), 'success')
+    TriggerClientEvent('Ascend:Notify', source, Lang:t('success.clear_routes', { value = count }), 'success')
     Routes[CitizenId] = nil
 end, 'admin')
